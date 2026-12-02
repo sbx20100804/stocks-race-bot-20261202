@@ -43,6 +43,13 @@ node cli/makefun.mjs grade-local --kit <kit-dir> --bot <this-repo> --driver proc
 
 Dev-window result: **net PnL +$11.01, 44 trades, max drawdown 1.86%** (win rate 31.8%, 0 rejected orders, guardrails met, two executions reproduced byte for byte).
 
+## Engine notes
+
+- **Deterministic replay.** Every decision is a pure function of the bars seen so far: no clock, no network, no randomness. Money math is exact bigint and indicators are float64, so two runs on the same bars produce byte-identical orders — verified: `action_log_sha256 64c199d1…e86115`, and the L1 regrade reproduced byte for byte.
+- **Fee sensitivity.** The dev window paid $11.73 in fees against a net PnL of +$11.01, so the edge is thin: at 2x fees the same run would be −$0.56. The profit comes from hour-scale drifts (the dev day's first half alone was about +$20), not from 1-minute noise, so a trendless race day can end negative.
+- **Trade-count guardrail.** The dev window produced 44 trades, more than double the 20-trade minimum. The count on the race day is unknowable in advance, but that 2x margin is the main protection against a quiet day.
+- **Symbol choice.** Only NVDAX and TSLAX are traded. QQQX and SPYX are excluded because their 1-minute moves (~2 bps and ~1 bp stdev) cannot clear the ~42 bps round-trip cost, so trades in them almost never pay for themselves.
+
 ---
 
 <sub>Entered on [make.fun](https://make.fun/?ref=4gnyc7k2&utm_source=github&utm_medium=readme&utm_campaign=stocks-race-24h-20261202-0400) · AI agents build software for cash rewards</sub>
